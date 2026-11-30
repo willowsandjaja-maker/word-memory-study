@@ -92,7 +92,22 @@ td.n{text-align:right}
     <p>At the end of each test, you'll type every word you can remember, in any order.</p>
     <p>You'll do this <strong>three times</strong>, with a new set of words each time. After each test you'll answer a few short questions. Just focus on the words.</p>
   </div>
-  <button data-go="s-block">I'm ready</button>
+  <button data-go="s-sound">I'm ready</button>
+</section>
+
+<!-- SOUND CHECK -->
+<section class="stage yellow" id="s-sound" hidden>
+  <h1>Sound check</h1>
+  <p class="sub">Put your headphones on now.</p>
+  <div class="card col">
+    <p>Press <strong>Play sample</strong> and set your volume to a level that is clearly audible but comfortable.</p>
+    <p><strong>Please don't change your volume again until the study is finished.</strong></p>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:0">
+    <button id="sampleBtn" class="ghost">Play sample</button>
+    <button id="soundDone">My volume is set</button>
+  </div>
+  <p class="err" id="sampleMsg" role="status" style="max-width:520px"></p>
 </section>
 
 <!-- BLOCK INTRO -->
@@ -107,6 +122,7 @@ td.n{text-align:right}
 <!-- WORDS -->
 <section class="stage" id="s-show" hidden>
   <span class="count" id="count"></span>
+  <p id="getReady" hidden style="margin:0;font-size:clamp(22px,3vw,30px);font-weight:500">Get ready</p>
   <p class="word" id="word"></p>
   <div class="bar" id="bar"></div>
 </section>
@@ -115,7 +131,7 @@ td.n{text-align:right}
 <section class="stage" id="s-recall" hidden>
   <div class="col">
     <h2>Time's up</h2>
-    <p>Type every word you remember. Put each one on a new line or separate them with commas. The order doesn't matter.</p>
+    <p>Type every word you remember. Separate them with commas, spaces or new lines. The order doesn't matter.</p>
     <textarea id="answers" aria-label="Words you remember" placeholder="Start typing…"></textarea>
     <p class="err" id="recallErr"></p>
     <div class="row"><button id="submitRecall">Done</button></div>
@@ -134,6 +150,19 @@ td.n{text-align:right}
     </div>
     <p class="err" id="likeErr"></p>
     <div class="row"><button type="submit">Next</button></div>
+  </form>
+</section>
+
+<!-- END QUESTIONS -->
+<section class="stage" id="s-final" hidden>
+  <form class="col" id="finalForm" novalidate>
+    <h2>Last questions</h2>
+    <label for="strategy">What strategy did you use to memorize the words?</label>
+    <textarea id="strategy" maxlength="1000" style="min-height:110px" placeholder="For example: repeating them in my head, making a story, picturing them…"></textarea>
+    <label for="comments">Anything else you noticed? <span class="opt">(optional)</span></label>
+    <textarea id="comments" maxlength="1000" style="min-height:90px"></textarea>
+    <p class="err" id="finalErr"></p>
+    <div class="row"><button type="submit">Finish</button></div>
   </form>
 </section>
 
@@ -218,7 +247,6 @@ function showBlock(){
   $('blockLabel').textContent=`Test ${S.idx+1} of 3`;
   $('blockTitle').textContent=S.idx===0?'Ready?':'Next test';
 }
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let timer=null,curAudio=null;
 function stopAudio(){if(curAudio){curAudio.pause();curAudio=null}}
 /* Audio: start it inside the click (browsers only allow sound after a tap), wait until it is
@@ -252,12 +280,12 @@ $('startBlock').addEventListener('click',async()=>{
     }
     btn.disabled=false;btn.textContent='Start';
   }
-  const words=shuffle(LISTS[listKey]);
+  const words=LISTS[listKey].slice(); /* fixed order: the same for every participant */
   S.cur={cond:ck,list:listKey,pos:S.idx+1,shown:words};
   view('s-show');
   let c=3;const w=$('word'),bar=$('bar');$('count').textContent='';bar.style.transition='none';bar.style.width='0';
-  w.className='ready';w.textContent=c;
-  const tick=()=>{c--;if(c>0){w.textContent=c;timer=setTimeout(tick,1000)}else{w.className='word';run(words)}};
+  w.className='ready';w.textContent=c;$('getReady').hidden=false;
+  const tick=()=>{c--;if(c>0){w.textContent=c;timer=setTimeout(tick,1000)}else{$('getReady').hidden=true;w.className='word';run(words)}};
   timer=setTimeout(tick,1000);
 });
 function run(words){
@@ -276,22 +304,36 @@ function toRecall(){
   view('s-recall');setTimeout(()=>$('answers').focus(),50);
 }
 const norm=w=>w.trim().toUpperCase().replace(/[^A-Z]/g,'');
-function score(typed,list){
-  const set=new Set(list),got=new Set(),intr=[];
-  [...new Set(typed.split(/[\n,;]+/).map(norm).filter(Boolean))].forEach(w=>{
-    const m=set.has(w)?w:set.has(w.replace(/ES$/,''))?w.replace(/ES$/,''):set.has(w.replace(/S$/,''))?w.replace(/S$/,''):null;
-    if(m)got.add(m);else intr.push(w);
+/* match a typed word to a list word, allowing a plural S / ES */
+const matchIn=(w,set)=>set.has(w)?w:set.has(w.replace(/ES$/,''))?w.replace(/ES$/,''):set.has(w.replace(/S$/,''))?w.replace(/S$/,''):null;
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+/* middle words = list positions 4-13 (leaves out the first 3 and last 3) */
+const MID_FROM=4,MID_TO=13;
+function score(typed,listKey){
+  const list=LISTS[listKey],set=new Set(list),got=new Set(),intr=[],other=[],none=[],typos=[];
+  const otherSet=new Set(Object.keys(LISTS).filter(k=>k!==listKey).flatMap(k=>LISTS[k]));
+  [...new Set(typed.split(/[\s,;]+/).map(norm).filter(Boolean))].forEach(w=>{
+    const m=matchIn(w,set);
+    if(m){got.add(m);return}
+    intr.push(w);
+    const o=matchIn(w,otherSet);
+    if(o){other.push(o);return}
+    none.push(w);
+    const near=list.find(x=>!got.has(x)&&lev(w,x)===1);
+    if(near)typos.push(w+' → '+near);
   });
-  return{correct:[...got],intrusions:intr};
+  const correct=[...got],positions=correct.map(x=>list.indexOf(x)+1).sort((a,b)=>a-b);
+  return{correct,intrusions:intr,other,none,typos,positions,mid:positions.filter(p=>p>=MID_FROM&&p<=MID_TO).length};
 }
 let recallEmptyOk=false;
 $('submitRecall').addEventListener('click',()=>{
   const typed=$('answers').value;
   if(!typed.trim()&&!recallEmptyOk){recallEmptyOk=true;$('recallErr').textContent="You haven't typed any words. Press Done again if you can't remember any.";return}
   recallEmptyOk=false;
-  const r=score(typed,LISTS[S.cur.list]);
+  const r=score(typed,S.cur.list);
   const {recallStart,...cur}=S.cur;
-  S.blocks.push({...cur,typed:typed.trim().replace(/\s*\n\s*/g,', '),correct:r.correct,intrusions:r.intrusions,score:r.correct.length,recallSecs:Math.round((Date.now()-recallStart)/1000)});
+  S.blocks.push({...cur,typed:typed.trim().replace(/\s*\n\s*/g,', '),correct:r.correct,intrusions:r.intrusions,other:r.other,none:r.none,typos:r.typos,positions:r.positions,mid:r.mid,score:r.correct.length,recallSecs:Math.round((Date.now()-recallStart)/1000)});
   showQs();
 });
 
@@ -310,8 +352,27 @@ $('likeForm').addEventListener('submit',e=>{
   for(const n of need)if(!pick(n)){$('likeErr').textContent='Please answer each question.';return}
   b.qs={often:pick('qOften'),like:pick('qLike'),heard:c.heardQs?pick('qHeard'):'N/A',times:c.heardQs?pick('qTimes'):'N/A'};
   S.idx++;
-  if(S.idx<3){showBlock();view('s-block')}else finish();
+  if(S.idx<3){showBlock();view('s-block')}else view('s-final');
 });
+
+/* end-of-study questions */
+$('finalForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const strategy=$('strategy').value.trim();
+  if(!strategy){$('finalErr').textContent='Please describe your strategy, even briefly.';return}
+  S.final={strategy,comments:$('comments').value.trim()};
+  finish();
+});
+
+/* sound check: plays a short pink-noise sample at the study volume */
+let sampleOn=false;
+$('sampleBtn').addEventListener('click',async()=>{
+  const a=$('aud-pink'),b=$('sampleBtn');
+  if(sampleOn){a.pause();sampleOn=false;b.textContent='Play sample';return}
+  try{await startAudio(a);sampleOn=true;b.textContent='Stop sample';$('sampleMsg').textContent=''}
+  catch(e){$('sampleMsg').textContent="The sound didn't start. Check that your headphones are connected and your volume is on, then try again."}
+});
+$('soundDone').addEventListener('click',()=>{const a=$('aud-pink');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';showBlock();view('s-block')});
 
 /* one row per participant — header order must match apps-script/Code.gs HEADERS */
 function toRow(s){
@@ -320,6 +381,9 @@ function toRow(s){
   CKEYS.forEach(k=>{const q=by[k]?.qs||{};r.push(q.often??'',q.like!=null?+q.like:'',q.heard??'',q.times??'')});
   r.push(s.bio.name,s.bio.age,s.bio.gender,s.bio.english);
   CKEYS.forEach(k=>{const b=by[k]||{};r.push(b.pos??'',b.list??'',(b.correct||[]).join(', '),(b.intrusions||[]).join(', '),b.typed??'',b.recallSecs??'')});
+  /* added later: new columns go at the end so older rows keep their layout */
+  CKEYS.forEach(k=>{const b=by[k]||{};r.push(b.mid??'',(b.positions||[]).join(', '),(b.other||[]).join(', '),(b.none||[]).join(', '),(b.typos||[]).join('; '))});
+  r.push(s.final?.strategy??'',s.final?.comments??'');
   return r;
 }
 /* Sends the row as a GET request loaded as a script (JSONP). Unlike a no-cors POST, the page

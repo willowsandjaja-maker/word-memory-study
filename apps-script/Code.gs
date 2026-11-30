@@ -22,7 +22,13 @@ const HEADERS = [
   .concat(['Name', 'Age', 'Gender', 'English first language'])
   .concat(...CONDS.map(n => [
     `${n} position`, `${n} word list`, `${n} correct words`, `${n} intrusions`, `${n} typed`, `${n} recall time (s)`,
-  ]));
+  ]))
+  // Added later. New columns go at the end so earlier rows keep their layout.
+  .concat(...CONDS.map(n => [
+    `${n} middle score (words 4-13)`, `${n} recalled positions`, `${n} words from another list`,
+    `${n} words not in any list`, `${n} possible typos`,
+  ]))
+  .concat(['Memorization strategy', 'Other comments']);
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
