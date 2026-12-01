@@ -9,7 +9,7 @@
  * so the page knows whether the row was really saved.
  * doPost is kept so older copies of the page still work.
  */
-const SHEET_NAME = 'Responses';
+const SHEET_NAME = 'Round 2';
 
 const CONDS = ['Silence', 'Pink noise', 'Lyrical'];
 const HEADERS = [
