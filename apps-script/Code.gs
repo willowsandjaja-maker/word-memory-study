@@ -9,15 +9,15 @@
  * so the page knows whether the row was really saved.
  * doPost is kept so older copies of the page still work.
  */
-const SHEET_NAME = 'Round 2';
+const SHEET_NAME = 'Round 3';
 
-const CONDS = ['Silence', 'Pink noise', 'Lyrical'];
+const CONDS = ['Kill Bill', 'Jesus Is Coming Soon', 'Ecoute Cherie'];
 const HEADERS = [
   'Timestamp (UTC)', 'Participant', 'Order (researcher only)',
-  'Silence score', 'Pink noise score', 'Lyrical score',
+  ...CONDS.map(n => `${n} score`),
 ]
   .concat(...CONDS.map(n => [
-    `${n}: how often study with`, `${n}: like (1-5)`, `${n}: heard before`, `${n}: times heard`,
+    `${n}: knew the song`, `${n}: distracting (1-5)`, `${n}: liked (1-5)`,
   ]))
   .concat(['Name', 'Age', 'Gender', 'English first language'])
   .concat(...CONDS.map(n => [

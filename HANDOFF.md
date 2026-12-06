@@ -133,3 +133,20 @@ so the URL stays the same).
 - **Mobile:** the layout works down to 360 px wide, but the study is meant for a laptop with headphones. You could add a gentle "use a laptop with headphones" note on the welcome screen if the researcher wants one.
 - **Duplicate submissions:** a participant who reloads and redoes the study gets a new ID and a new row. If needed, a `localStorage` flag could block retakes on the same device (ask the researcher).
 - **Out of scope / removed on purpose:** an earlier version had a researcher setup screen and a "Saved sessions" table. Both were removed, because participants now open the site themselves.
+
+---
+
+## Round 3 (updated 2026-12-05): song familiarity and language
+
+- Conditions, in a fixed order for everyone: 1. Kill Bill (SZA, familiar English) with list A,
+  2. Jesus Is Coming Soon (Dailey & Vincent, unfamiliar English) with list B,
+  3. Écoute Chérie (Vendredi sur Mer, another language) with list C. Word order within each list is fixed.
+- Audio: the first 60 s of each song (1 s fade-out, looped), loudness-matched with ffmpeg two-pass
+  `loudnorm` to about -16 LUFS. Measured after processing: Kill Bill -16.9, Jesus Is Coming Soon -16.4,
+  Écoute Chérie -16.6, sound-check (pink noise) -16.6 LUFS. Originals (first 60 s): -7.9, -13.1, -10.2 LUFS.
+  The page plays at 80% of device volume; actual loudness still depends on each participant's device.
+- Lyrics check: the English clips were transcribed locally with Whisper (base.en). TRUMPET (list B) occurs in
+  Jesus Is Coming Soon and was replaced with LADDER. The French clip was NOT machine-checked (the French model
+  couldn't download); a French speaker should check it against the list C words and their French forms.
+- Questions after each song: knew it (Yes/No), distracting (1-5), liked (1-5).
+- Results go to the "Round 3" tab (54 columns). Rounds 1 and 2 tabs are untouched.

@@ -141,13 +141,10 @@ td.n{text-align:right}
 <!-- PER-TEST QUESTIONNAIRE -->
 <section class="stage" id="s-like" hidden>
   <form class="col" id="likeForm" novalidate>
-    <h2>A few questions</h2>
-    <fieldset><legend>1) How often do you study with <span class="X"></span>?</legend><div class="chips" data-name="qOften"></div></fieldset>
-    <fieldset><legend>2) How do you like <span class="X"></span>? <span class="opt">(1 = not at all, 5 = very much)</span></legend><div class="chips" data-name="qLike"></div></fieldset>
-    <div id="qHeardWrap">
-      <fieldset><legend>3) Have you heard <span class="X"></span> before taking this experiment?</legend><div class="chips" data-name="qHeard"></div></fieldset>
-      <fieldset><legend>4) How many times have you heard <span class="X"></span>?</legend><div class="chips" data-name="qTimes"></div></fieldset>
-    </div>
+    <h2>About the song you just heard</h2>
+    <fieldset><legend>1) Did you know this song before today?</legend><div class="chips" data-name="qKnew"></div></fieldset>
+    <fieldset><legend>2) How distracting was the song while you memorized the words? <span class="opt">(1 = not at all, 5 = very distracting)</span></legend><div class="chips" data-name="qDistract"></div></fieldset>
+    <fieldset><legend>3) How much did you like the song? <span class="opt">(1 = not at all, 5 = very much)</span></legend><div class="chips" data-name="qLike"></div></fieldset>
     <p class="err" id="likeErr"></p>
     <div class="row"><button type="submit">Next</button></div>
   </form>
@@ -177,8 +174,11 @@ td.n{text-align:right}
 </section>
 
 
-<audio id="aud-pink" src="audio/pink-noise.mp3" preload="auto" loop></audio>
-<audio id="aud-lyr" src="audio/lyrical.mp3" preload="auto" loop></audio>
+<!-- All four clips are loudness-matched to about -16 LUFS (see HANDOFF.md) -->
+<audio id="aud-check" src="audio/sound-check.mp3" preload="auto" loop></audio>
+<audio id="aud-kb" src="audio/kill-bill.mp3" preload="auto" loop></audio>
+<audio id="aud-jc" src="audio/jesus-is-coming-soon.mp3" preload="auto" loop></audio>
+<audio id="aud-ec" src="audio/ecoute-cherie.mp3" preload="auto" loop></audio>
 
 <script>
 {
@@ -187,16 +187,16 @@ const SHEET_ENDPOINT="https://script.google.com/macros/s/AKfycbz4q8VnBVXn6N9uIST
 const SECS=3;
 const LISTS={
   A:["ANCHOR","VIOLIN","CACTUS","HELMET","TOASTER","PLANET","ZIPPER","LEMON","CASTLE","FEATHER","WALLET","TIGER","COMPASS","CARPET","ROCKET","SOAP"],
-  B:["BUCKET","GUITAR","ONION","SADDLE","KETTLE","TURTLE","BRIDGE","HAMMER","CRAYON","PILLOW","TRUMPET","GLACIER","BUTTON","DOLPHIN","TICKET","CABBAGE"],
+  B:["BUCKET","GUITAR","ONION","SADDLE","KETTLE","TURTLE","BRIDGE","HAMMER","CRAYON","PILLOW","LADDER","GLACIER","BUTTON","DOLPHIN","TICKET","CABBAGE"],
   C:["PEPPER","LANTERN","SPIDER","CANOE","TOWEL","MAGNET","ORCHID","PARROT","SCISSORS","VOLCANO","BRUSH","CHIMNEY","BANANA","SOCKET","IGLOO","WAGON"]
 };
 const LIST_BY_POS=["A","B","C"];
 const COND={
-  S:{name:"Silence",audio:null,x:"silence (no background sound)",heardQs:false},
-  P:{name:"Pink noise",audio:"aud-pink",x:"the steady noise you just heard (pink noise)",heardQs:true},
-  L:{name:"Lyrical",audio:"aud-lyr",x:"the song you just heard",heardQs:true}};
-const CKEYS=["S","P","L"];
-const ORDERS=["SPL","SLP","PSL","PLS","LSP","LPS"];
+  K:{name:"Kill Bill",audio:"aud-kb"},                /* popular English song */
+  J:{name:"Jesus Is Coming Soon",audio:"aud-jc"},     /* unfamiliar English song */
+  E:{name:"Ecoute Cherie",audio:"aud-ec"}};           /* song in another language */
+const CKEYS=["K","J","E"];
+const ORDERS=["KJE"]; /* fixed order for everyone: Kill Bill -> Jesus Is Coming Soon -> Ecoute Cherie */
 const orderName=o=>[...o].map(k=>COND[k].name).join(" → ");
 
 const $=id=>document.getElementById(id);
@@ -206,10 +206,9 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 const CHIPS={
   gender:["Woman","Man","Non-binary","Self-describe","Prefer not to say"],
   english:["Yes","No"],
-  qOften:["Often","Once in a while","Occasionally","Once or twice","Never"],
-  qLike:["1","2","3","4","5"],
-  qHeard:["Yes","No"],
-  qTimes:["Often","Once in a while","Occasionally","Never"]
+  qKnew:["Yes","No"],
+  qDistract:["1","2","3","4","5"],
+  qLike:["1","2","3","4","5"]
 };
 document.querySelectorAll('.chips').forEach(box=>{
   const n=box.dataset.name;
@@ -339,18 +338,14 @@ $('submitRecall').addEventListener('click',()=>{
 
 /* per-test questionnaire */
 function showQs(){
-  const c=COND[S.blocks[S.blocks.length-1].cond];
   $('likeForm').reset();$('likeErr').textContent='';
-  document.querySelectorAll('#likeForm .X').forEach(s=>s.textContent=c.x);
-  $('qHeardWrap').hidden=!c.heardQs;
   view('s-like');
 }
 $('likeForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const b=S.blocks[S.blocks.length-1],c=COND[b.cond];
-  const need=c.heardQs?['qOften','qLike','qHeard','qTimes']:['qOften','qLike'];
-  for(const n of need)if(!pick(n)){$('likeErr').textContent='Please answer each question.';return}
-  b.qs={often:pick('qOften'),like:pick('qLike'),heard:c.heardQs?pick('qHeard'):'N/A',times:c.heardQs?pick('qTimes'):'N/A'};
+  const b=S.blocks[S.blocks.length-1];
+  for(const n of ['qKnew','qDistract','qLike'])if(!pick(n)){$('likeErr').textContent='Please answer each question.';return}
+  b.qs={knew:pick('qKnew'),distract:pick('qDistract'),like:pick('qLike')};
   S.idx++;
   if(S.idx<3){showBlock();view('s-block')}else view('s-final');
 });
@@ -364,21 +359,21 @@ $('finalForm').addEventListener('submit',e=>{
   finish();
 });
 
-/* sound check: plays a short pink-noise sample at the study volume */
+/* sound check: plays a short neutral noise sample, loudness-matched to the songs */
 let sampleOn=false;
 $('sampleBtn').addEventListener('click',async()=>{
-  const a=$('aud-pink'),b=$('sampleBtn');
+  const a=$('aud-check'),b=$('sampleBtn');
   if(sampleOn){a.pause();sampleOn=false;b.textContent='Play sample';return}
   try{await startAudio(a);sampleOn=true;b.textContent='Stop sample';$('sampleMsg').textContent=''}
   catch(e){$('sampleMsg').textContent="The sound didn't start. Check that your headphones are connected and your volume is on, then try again."}
 });
-$('soundDone').addEventListener('click',()=>{const a=$('aud-pink');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';showBlock();view('s-block')});
+$('soundDone').addEventListener('click',()=>{const a=$('aud-check');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';showBlock();view('s-block')});
 
 /* one row per participant — header order must match apps-script/Code.gs HEADERS */
 function toRow(s){
   const by={};s.blocks.forEach(b=>by[b.cond]=b);
-  const r=[s.when,s.pid,orderName(s.order),by.S?.score??'',by.P?.score??'',by.L?.score??''];
-  CKEYS.forEach(k=>{const q=by[k]?.qs||{};r.push(q.often??'',q.like!=null?+q.like:'',q.heard??'',q.times??'')});
+  const r=[s.when,s.pid,orderName(s.order),...CKEYS.map(k=>by[k]?.score??'')];
+  CKEYS.forEach(k=>{const q=by[k]?.qs||{};r.push(q.knew??'',q.distract!=null?+q.distract:'',q.like!=null?+q.like:'')});
   r.push(s.bio.name,s.bio.age,s.bio.gender,s.bio.english);
   CKEYS.forEach(k=>{const b=by[k]||{};r.push(b.pos??'',b.list??'',(b.correct||[]).join(', '),(b.intrusions||[]).join(', '),b.typed??'',b.recallSecs??'')});
   /* added later: new columns go at the end so older rows keep their layout */
