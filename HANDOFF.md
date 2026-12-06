@@ -151,4 +151,4 @@ so the URL stays the same).
   Jesus Is Coming Soon and was replaced with LADDER. The French clip was NOT machine-checked (the French model
   couldn't download); a French speaker should check it against the list C words and their French forms.
 - Questions after each song: knew it (Yes/No), distracting (1-5), liked (1-5).
-- Results go to the "Round 3" tab (54 columns). Rounds 1 and 2 tabs are untouched.
+- Results go to the "Round 2" tab (54 columns), which was still empty; its earlier 57-column headers were replaced. The Round 1 tab is untouched.
