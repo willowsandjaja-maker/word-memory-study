@@ -309,10 +309,32 @@ function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 /* middle words = list positions 4-13 (leaves out the first 3 and last 3) */
 const MID_FROM=4,MID_TO=13;
+/* Run-together words: if a chunk like ANCHORLANTERN is not a word itself but splits exactly into
+   study words (plurals allowed), it is read as those words. Uses all three lists, so a word from another
+   list is still recorded as one. Fewest pieces wins. Returns null when it can't be split. */
+const ALL_WORDS=new Set(Object.values(LISTS).flat());
+function splitRun(w){
+  if(matchIn(w,ALL_WORDS))return null;
+  const best=Array(w.length+1).fill(null);best[0]=[];
+  for(let i=0;i<w.length;i++){
+    if(!best[i])continue;
+    for(let j=i+2;j<=w.length;j++){
+      if(!matchIn(w.slice(i,j),ALL_WORDS))continue;
+      const cand=[...best[i],w.slice(i,j)];
+      if(!best[j]||cand.length<best[j].length)best[j]=cand;
+    }
+  }
+  const r=best[w.length];return r&&r.length>1?r:null;
+}
 function score(typed,listKey){
   const list=LISTS[listKey],set=new Set(list),got=new Set(),intr=[],other=[],none=[],typos=[];
   const otherSet=new Set(Object.keys(LISTS).filter(k=>k!==listKey).flatMap(k=>LISTS[k]));
-  [...new Set(typed.split(/[\s,;]+/).map(norm).filter(Boolean))].forEach(w=>{
+  const tokens=[];
+  typed.split(/[\s,;]+/).map(norm).filter(Boolean).forEach(w=>{
+    const parts=splitRun(w);
+    if(parts){tokens.push(...parts);typos.push(w+' → '+parts.join(' + '))}else tokens.push(w);
+  });
+  [...new Set(tokens)].forEach(w=>{
     const m=matchIn(w,set);
     if(m){got.add(m);return}
     intr.push(w);
