@@ -141,9 +141,11 @@ so the URL stays the same).
 - Conditions, in a fixed order for everyone: 1. Kill Bill (SZA, familiar English) with list A,
   2. Jesus Is Coming Soon (Dailey & Vincent, unfamiliar English) with list B,
   3. Écoute Chérie (Vendredi sur Mer, another language) with list C. Word order within each list is fixed.
-- Audio: the first 60 s of each song (1 s fade-out, looped), loudness-matched with ffmpeg two-pass
-  `loudnorm` to about -16 LUFS. Measured after processing: Kill Bill -16.9, Jesus Is Coming Soon -16.4,
-  Écoute Chérie -16.6, sound-check (pink noise) -16.6 LUFS. Originals (first 60 s): -7.9, -13.1, -10.2 LUFS.
+- Audio: 60 s of each song starting where the vocals begin (Kill Bill 0:13.3, Jesus Is Coming Soon 0:00.3,
+  Écoute Chérie 0:10.8; found with Whisper word timestamps, the French start is approximate), 0.15 s fade-in,
+  1 s fade-out, looped. Loudness-matched with ffmpeg two-pass `loudnorm`. Measured after processing:
+  Kill Bill -16.4, Jesus Is Coming Soon -16.4, Écoute Chérie -16.6, sound-check (pink noise) -16.6 LUFS.
+  Same 60 s before processing: -8.4, -13.1, -9.2 LUFS.
   The page plays at 80% of device volume; actual loudness still depends on each participant's device.
 - Lyrics check: the English clips were transcribed locally with Whisper (base.en). TRUMPET (list B) occurs in
   Jesus Is Coming Soon and was replaced with LADDER. The French clip was NOT machine-checked (the French model
