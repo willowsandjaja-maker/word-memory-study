@@ -15,7 +15,7 @@ const SHEET_NAMES = { music: 'Round 2 music group', spoken: 'Round 2 spoken grou
 // One row per test: each participant adds two rows (test 1 and test 2).
 // P1-P8 are 1 if the word in that list position was recalled, else 0.
 const HEADERS = [
-  'Timestamp (UTC)', 'Participant', 'Group', 'Condition order', 'Age', 'Gender', 'First language',
+  'Timestamp (UTC)', 'Name', 'Group', 'Condition order', 'Age', 'Gender', 'First language',
   'Test (1 or 2)', 'Condition', 'Track', 'Word list', 'Score (0-8)', 'Correct words',
   ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `P${n} recalled (1=yes, 0=no)`),
   'Intrusions', 'Intrusions from the other list', 'Accepted spellings', 'Raw response', 'Recall time (s)',

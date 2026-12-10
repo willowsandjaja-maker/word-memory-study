@@ -57,17 +57,19 @@ td.n{text-align:right}
   <h1>Word Memory Study</h1>
   <p class="sub">Thank you for taking part!</p>
   <div class="card col">
-    <p>This takes about 6 minutes. First you'll answer a few short questions about yourself.</p>
+    <p>This takes about 6 minutes. First you'll set your headphone volume, then answer a few short questions about yourself.</p>
     <p>Then you'll do <strong>two short word tests</strong> while something plays in your headphones, each followed by a few quick questions. Please keep your headphones on the whole time.</p>
-    <p>Your answers are anonymous and only seen by the research team.</p>
+    <p>Your answers are only seen by the research team.</p>
   </div>
-  <button data-go="s-bio">Continue</button>
+  <button data-go="s-sound">Continue</button>
 </section>
 
 <!-- BIODATA -->
 <section class="stage" id="s-bio" hidden>
   <form class="col" id="bioForm" novalidate>
     <h2>About you</h2>
+    <label for="name">Name</label>
+    <input id="name" type="text" autocomplete="name" maxlength="80">
     <label for="age">Age</label>
     <input id="age" type="number" min="16" max="99" inputmode="numeric">
     <fieldset><legend>Gender</legend><div class="chips" data-name="gender"></div></fieldset>
@@ -91,7 +93,7 @@ td.n{text-align:right}
     <p>At the end of each test, you'll type every word you can remember, in any order.</p>
     <p>You'll do this <strong>twice</strong>, with new words each time. Something will play in your headphones during each test. Just focus on the words.</p>
   </div>
-  <button data-go="s-sound">I'm ready</button>
+  <button data-go="s-block">I'm ready</button>
 </section>
 
 <!-- SOUND CHECK -->
@@ -99,12 +101,13 @@ td.n{text-align:right}
   <h1>Sound check</h1>
   <p class="sub">Put your headphones on now.</p>
   <div class="card col">
-    <p>Press <strong>Play sample</strong> and set your volume to a level that is clearly audible but comfortable.</p>
+    <p><strong>First turn your volume down low</strong>, so the sound doesn't surprise you.</p>
+    <p>Then press <strong>Play sample</strong> and slowly raise your volume until the sound is clearly audible but comfortable. Both word tests will play at this same level.</p>
     <p><strong>Please don't change your volume again until the study is finished.</strong></p>
   </div>
   <div class="row" style="justify-content:center;margin-top:0">
     <button id="sampleBtn" class="ghost">Play sample</button>
-    <button id="soundDone">My volume is set</button>
+    <button id="soundDone" disabled>My volume is set</button>
   </div>
   <p class="err" id="sampleMsg" role="status" style="max-width:520px"></p>
 </section>
@@ -214,7 +217,7 @@ Object.values(G.conds).forEach(c=>{const a=document.getElementById(c.audio);a.sr
 
 const $=id=>document.getElementById(id);
 const view=id=>{document.querySelectorAll('.stage').forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0)};
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.go)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='s-block')showBlock();view(b.dataset.go)}));
 
 const CHIPS={
   gender:["Woman","Man","Non-binary","Self-describe","Prefer not to say"],
@@ -238,6 +241,8 @@ const S={pid,group:groupKey,order:ORDER,orderName,bio:{},blocks:[],idx:0};
 /* biodata */
 $('bioForm').addEventListener('submit',e=>{
   e.preventDefault();
+  const name=$('name').value.trim();
+  if(!name){$('bioErr').textContent='Please enter your name.';return}
   const age=parseInt($('age').value,10);
   if(!(age>=16&&age<=99)){$('bioErr').textContent='Please enter your age.';return}
   if(!pick('gender')){$('bioErr').textContent='Please answer each question.';return}
@@ -245,7 +250,7 @@ $('bioForm').addEventListener('submit',e=>{
   if(!lang){$('bioErr').textContent='Please enter your first language.';return}
   $('bioErr').textContent='';
   const g=pick('gender');
-  S.bio={age,gender:g==='Self-describe'&&$('gender_self').value.trim()?'Self-described: '+$('gender_self').value.trim():g,lang};
+  S.bio={name,age,gender:g==='Self-describe'&&$('gender_self').value.trim()?'Self-described: '+$('gender_self').value.trim():g,lang};
   view('s-instr');
 });
 
@@ -403,16 +408,16 @@ let sampleOn=false;
 $('sampleBtn').addEventListener('click',async()=>{
   const a=$('aud-check'),b=$('sampleBtn');
   if(sampleOn){a.pause();sampleOn=false;b.textContent='Play sample';return}
-  try{await startAudio(a);sampleOn=true;b.textContent='Stop sample';$('sampleMsg').textContent=''}
+  try{await startAudio(a);sampleOn=true;b.textContent='Stop sample';$('soundDone').disabled=false;$('sampleMsg').textContent=''}
   catch(e){$('sampleMsg').textContent="The sound didn't start. Check that your headphones are connected and your volume is on, then try again."}
 });
-$('soundDone').addEventListener('click',()=>{const a=$('aud-check');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';showBlock();view('s-block')});
+$('soundDone').addEventListener('click',()=>{const a=$('aud-check');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';view('s-bio')});
 
 /* One row per test (two per participant), so the sheet exports straight to CSV for graphs.
    Column order must match apps-script/Code.gs HEADERS. */
 function toRows(s){
   return s.blocks.map(b=>[
-    s.when,s.pid,s.group,s.orderName,s.bio.age,s.bio.gender,s.bio.lang,
+    s.when,s.bio.name,s.group,s.orderName,s.bio.age,s.bio.gender,s.bio.lang,
     b.trial,b.label,b.track,b.list,b.score,b.correct.join(', '),...b.hits,
     b.intrusions.join(', '),b.fromOther.join(', '),b.fixed.join('; '),b.typed,b.recallSecs,b.fam,b.enjoy,
     s.final?.strategy??'',s.final?.comments??''

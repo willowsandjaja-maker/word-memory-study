@@ -155,6 +155,7 @@ so the URL stays the same).
 
 ## Two-group study (updated 2026-12-10)
 
+Flow: welcome → sound check (volume down first, sample must play) → name, age, gender, first language → instructions → 2 tests.
 Links: `…/word-memory-study/?group=music` and `…/word-memory-study/?group=spoken`. A link without `group` picks one at random.
 Each participant does two tests: list A in test 1, list B in test 2 (8 words each, fixed order, 3 s per word). The only randomization is which condition (Familiar or Unfamiliar) comes first.
 
