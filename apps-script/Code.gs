@@ -9,7 +9,8 @@
  * so the page knows whether the row was really saved.
  * doPost is kept so older copies of the page still work.
  */
-const SHEET_NAME = 'Two groups';
+// Each group's rows go to its own tab (column C of each row is the group).
+const SHEET_NAMES = { music: 'Round 2 music group', spoken: 'Round 2 spoken group' };
 
 // One row per test: each participant adds two rows (test 1 and test 2).
 // P1-P8 are 1 if the word in that list position was recalled, else 0.
@@ -50,7 +51,9 @@ function saveRow(raw) {
     }
     // Prefix strings that look like formulas so participant text can't run as a formula.
     const safe = rows.map(r => r.map(v => (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v));
-    const sheet = getSheet();
+    const name = SHEET_NAMES[rows[0][2]];
+    if (!name || rows.some(r => r[2] !== rows[0][2])) return { ok: false, error: 'unknown group' };
+    const sheet = getSheet(name);
     sheet.getRange(sheet.getLastRow() + 1, 1, safe.length, HEADERS.length).setValues(safe);
     return { ok: true };
   } catch (err) {
@@ -60,10 +63,10 @@ function saveRow(raw) {
   }
 }
 
-function getSheet() {
+function getSheet(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);

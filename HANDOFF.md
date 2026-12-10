@@ -167,4 +167,4 @@ Each participant does two tests: list A in test 1, list B in test 2 (8 words eac
 
 Questions: songs get familiarity (1-5) and enjoyment (1-5); spoken clips get familiarity of the words or topic (1-5).
 Scoring: case, spaces and punctuation ignored; plurals and one-letter mistakes (including two swapped letters) accepted; run-together words split; everything else is an intrusion. The raw response is saved as typed.
-Sheet: tab `Two groups`, one row per test (two per participant), with P1-P8 as 0/1 for each list position. Graph 1 = average of P1-P8 per position; graph 2 = Score against Familiarity or Enjoyment.
+Sheet: tabs `Round 2 music group` and `Round 2 spoken group` (picked by the Group column), one row per test (two per participant), with P1-P8 as 0/1 for each list position. Graph 1 = average of P1-P8 per position; graph 2 = Score against Familiarity or Enjoyment.
