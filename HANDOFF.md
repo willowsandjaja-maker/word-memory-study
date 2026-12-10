@@ -152,3 +152,19 @@ so the URL stays the same).
   couldn't download); a French speaker should check it against the list C words and their French forms.
 - Questions after each song: knew it (Yes/No), distracting (1-5), liked (1-5).
 - Results go to the "Round 2" tab (54 columns), which was still empty; its earlier 57-column headers were replaced. The Round 1 tab is untouched.
+
+## Two-group study (updated 2026-12-10)
+
+Links: `…/word-memory-study/?group=music` and `…/word-memory-study/?group=spoken`. A link without `group` picks one at random.
+Each participant does two tests: list A in test 1, list B in test 2 (8 words each, fixed order, 3 s per word). The only randomization is which condition (Familiar or Unfamiliar) comes first.
+
+| Group | Condition | File | Clip |
+|---|---|---|---|
+| music | Familiar | `audio/night-we-met.mp3` | Lord Huron, from 1:27.2 ("I had all and then most of you"), 60 s, -16.5 LUFS, ~75 words (Whisper) |
+| music | Unfamiliar | `audio/matkustaja.mp3` | Egotrippi, from 1:34.5 (verse 2, middle of song), 60 s, -16.5 LUFS, ~37 words (Whisper, Finnish) |
+| spoken | Familiar | `audio/hungry-caterpillar.mp3` | Eric Carle reading (Waterstones), from 0:13.6 "In the light of the moon" to "one pickle,", 58.8 s, -16.7 LUFS, 117 words |
+| spoken | Unfamiliar | `audio/cohen-bioelectricity.mp3` | Supplied file (already cut near 17:20 of the lecture), from 0:00.3 "The particular class of proteins" to "a change in voltage comes out.", 58.7 s, -16.7 LUFS, 164 words. Ends before the lecture says "bucket" (a list A word, at 2:05 in the file) |
+
+Questions: songs get familiarity (1-5) and enjoyment (1-5); spoken clips get familiarity of the words or topic (1-5).
+Scoring: case, spaces and punctuation ignored; plurals and one-letter mistakes (including two swapped letters) accepted; run-together words split; everything else is an intrusion. The raw response is saved as typed.
+Sheet: tab `Two groups`, one row per test (two per participant), with P1-P8 as 0/1 for each list position. Graph 1 = average of P1-P8 per position; graph 2 = Score against Familiarity or Enjoyment.

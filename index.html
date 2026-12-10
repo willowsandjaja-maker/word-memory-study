@@ -57,9 +57,9 @@ td.n{text-align:right}
   <h1>Word Memory Study</h1>
   <p class="sub">Thank you for taking part!</p>
   <div class="card col">
-    <p>This takes about 10 minutes. First you'll answer a few short questions about yourself.</p>
-    <p>Then you'll do <strong>three short word tests</strong>, each followed by a few quick questions. Please keep your headphones on the whole time.</p>
-    <p>There are no right or wrong answers about yourself, and your answers are only seen by the research team.</p>
+    <p>This takes about 6 minutes. First you'll answer a few short questions about yourself.</p>
+    <p>Then you'll do <strong>two short word tests</strong> while something plays in your headphones, each followed by a few quick questions. Please keep your headphones on the whole time.</p>
+    <p>Your answers are anonymous and only seen by the research team.</p>
   </div>
   <button data-go="s-bio">Continue</button>
 </section>
@@ -68,14 +68,13 @@ td.n{text-align:right}
 <section class="stage" id="s-bio" hidden>
   <form class="col" id="bioForm" novalidate>
     <h2>About you</h2>
-    <label for="name">Name</label>
-    <input id="name" type="text" autocomplete="name" maxlength="80">
     <label for="age">Age</label>
     <input id="age" type="number" min="16" max="99" inputmode="numeric">
     <fieldset><legend>Gender</legend><div class="chips" data-name="gender"></div></fieldset>
     <label for="gender_self" id="gselfL" hidden>Please describe <span class="opt">(optional)</span></label>
     <input id="gender_self" hidden>
-    <fieldset><legend>Is English your first language?</legend><div class="chips" data-name="english"></div></fieldset>
+    <label for="lang">What is your first language?</label>
+    <input id="lang" type="text" maxlength="60" autocomplete="off" placeholder="For example: English">
     <p class="err" id="bioErr"></p>
     <div class="row"><button type="submit">Next</button></div>
   </form>
@@ -87,10 +86,10 @@ td.n{text-align:right}
   <p class="sub">Memorize as many words as you can!!</p>
   <div class="card col">
     <p><strong>How it works</strong></p>
-    <p>You will be shown a series of random words, one at a time, every <strong>3 seconds</strong>.</p>
+    <p>You will be shown <strong>8 words</strong>, one at a time, every <strong>3 seconds</strong>.</p>
     <p>Try to memorize as many of the words as possible. You can't go back, so give each word your full attention.</p>
     <p>At the end of each test, you'll type every word you can remember, in any order.</p>
-    <p>You'll do this <strong>three times</strong>, with a new set of words each time. After each test you'll answer a few short questions. Just focus on the words.</p>
+    <p>You'll do this <strong>twice</strong>, with new words each time. Something will play in your headphones during each test. Just focus on the words.</p>
   </div>
   <button data-go="s-sound">I'm ready</button>
 </section>
@@ -131,20 +130,19 @@ td.n{text-align:right}
 <section class="stage" id="s-recall" hidden>
   <div class="col">
     <h2>Time's up</h2>
-    <p>Type every word you remember. Separate them with commas, spaces or new lines. The order doesn't matter.</p>
+    <p>Type every word you remember. Separate them with commas or new lines. The order doesn't matter.</p>
     <textarea id="answers" aria-label="Words you remember" placeholder="Start typing…"></textarea>
     <p class="err" id="recallErr"></p>
     <div class="row"><button id="submitRecall">Done</button></div>
   </div>
 </section>
 
-<!-- PER-TEST QUESTIONNAIRE -->
+<!-- PER-TEST QUESTIONS -->
 <section class="stage" id="s-like" hidden>
   <form class="col" id="likeForm" novalidate>
-    <h2>About the song you just heard</h2>
-    <fieldset><legend>1) Did you know this song before today?</legend><div class="chips" data-name="qKnew"></div></fieldset>
-    <fieldset><legend>2) How distracting was the song while you memorized the words? <span class="opt">(1 = not at all, 5 = very distracting)</span></legend><div class="chips" data-name="qDistract"></div></fieldset>
-    <fieldset><legend>3) How much did you like the song? <span class="opt">(1 = not at all, 5 = very much)</span></legend><div class="chips" data-name="qLike"></div></fieldset>
+    <h2 id="qTitle"></h2>
+    <fieldset><legend id="qFamText"></legend><div class="chips" data-name="qFam"></div></fieldset>
+    <fieldset id="qEnjoyBox"><legend>How much did you enjoy the song? <span class="opt">(1 = not at all, 5 = very much)</span></legend><div class="chips" data-name="qEnjoy"></div></fieldset>
     <p class="err" id="likeErr"></p>
     <div class="row"><button type="submit">Next</button></div>
   </form>
@@ -174,41 +172,54 @@ td.n{text-align:right}
 </section>
 
 
-<!-- All four clips are loudness-matched to about -16 LUFS (see HANDOFF.md) -->
+<!-- All clips are loudness-matched to about -16 LUFS (see HANDOFF.md). Only the participant's group's clips are loaded. -->
 <audio id="aud-check" src="audio/sound-check.mp3" preload="auto" loop></audio>
-<audio id="aud-kb" src="audio/kill-bill.mp3" preload="auto" loop></audio>
-<audio id="aud-jc" src="audio/jesus-is-coming-soon.mp3" preload="auto" loop></audio>
-<audio id="aud-ec" src="audio/ecoute-cherie.mp3" preload="auto" loop></audio>
+<audio id="aud-nwm" data-src="audio/night-we-met.mp3" preload="none" loop></audio>
+<audio id="aud-mat" data-src="audio/matkustaja.mp3" preload="none" loop></audio>
+<audio id="aud-cat" data-src="audio/hungry-caterpillar.mp3" preload="none" loop></audio>
+<audio id="aud-coh" data-src="audio/cohen-bioelectricity.mp3" preload="none" loop></audio>
 
 <script>
 {
-/* ===== CONFIG — set SHEET_ENDPOINT to the deployed Apps Script web app URL (see HANDOFF.md) ===== */
+/* ===== CONFIG — SHEET_ENDPOINT is the deployed Apps Script web app URL (see HANDOFF.md) ===== */
 const SHEET_ENDPOINT="https://script.google.com/macros/s/AKfycbz4q8VnBVXn6N9uISTFb_ZxlyS3Az4bGygGnbaP4HHiTbnl1QyWJmjvTJpXP2BUqUUvgA/exec";
-const SECS=3;
+const params=new URLSearchParams(location.search);
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const SECS=(LOCAL&&+params.get('secs'))||3; /* ?secs= only works on localhost, for testing */
+
+/* Fixed lists, always shown in this order. List A in the first test, list B in the second. */
 const LISTS={
-  A:["ANCHOR","VIOLIN","CACTUS","HELMET","TOASTER","PLANET","ZIPPER","LEMON","CASTLE","FEATHER","WALLET","TIGER","COMPASS","CARPET","ROCKET","SOAP"],
-  B:["BUCKET","GUITAR","ONION","SADDLE","KETTLE","TURTLE","BRIDGE","HAMMER","CRAYON","PILLOW","LADDER","GLACIER","BUTTON","DOLPHIN","TICKET","CABBAGE"],
-  C:["PEPPER","LANTERN","SPIDER","CANOE","TOWEL","MAGNET","ORCHID","PARROT","SCISSORS","VOLCANO","BRUSH","CHIMNEY","BANANA","SOCKET","IGLOO","WAGON"]
+  A:["ANCHOR","VIOLIN","CACTUS","HELMET","BUCKET","ONION","LANTERN","SPIDER"],
+  B:["TOASTER","PLANET","KETTLE","TURTLE","MAGNET","CANOE","CHIMNEY","TOWEL"]
 };
-const LIST_BY_POS=["A","B","C"];
-const COND={
-  K:{name:"Kill Bill",audio:"aud-kb"},                /* popular English song */
-  J:{name:"Jesus Is Coming Soon",audio:"aud-jc"},     /* unfamiliar English song */
-  E:{name:"Ecoute Cherie",audio:"aud-ec"}};           /* song in another language */
-const CKEYS=["K","J","E"];
-const ORDERS=["KJE"]; /* fixed order for everyone: Kill Bill -> Jesus Is Coming Soon -> Ecoute Cherie */
-const orderName=o=>[...o].map(k=>COND[k].name).join(" → ");
+const LIST_BY_TRIAL=["A","B"];
+
+/* Two links: ?group=music and ?group=spoken. Each person does only their group's two conditions. */
+const GROUPS={
+  music:{kind:'song',conds:{
+    F:{label:'Familiar',track:'The Night We Met (Lord Huron)',audio:'aud-nwm'},
+    U:{label:'Unfamiliar',track:'Matkustaja (Egotrippi)',audio:'aud-mat'}}},
+  spoken:{kind:'speech',conds:{
+    F:{label:'Familiar',track:'The Very Hungry Caterpillar (read aloud)',audio:'aud-cat'},
+    U:{label:'Unfamiliar',track:'Adam E. Cohen bioelectricity lecture',audio:'aud-coh'}}}
+};
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+let groupKey=(params.get('group')||'').toLowerCase();
+if(!GROUPS[groupKey])groupKey=['music','spoken'][rand(2)]; /* no or unknown group in the link: pick one at random */
+const G=GROUPS[groupKey];
+/* The only randomization: which condition comes first. */
+const ORDER=['FU','UF'][rand(2)];
+const orderName=[...ORDER].map(k=>G.conds[k].label).join(' → ');
+Object.values(G.conds).forEach(c=>{const a=document.getElementById(c.audio);a.src=a.dataset.src;a.preload='auto'});
 
 const $=id=>document.getElementById(id);
 const view=id=>{document.querySelectorAll('.stage').forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0)};
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='s-block')showBlock();view(b.dataset.go)}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.go)));
 
 const CHIPS={
   gender:["Woman","Man","Non-binary","Self-describe","Prefer not to say"],
-  english:["Yes","No"],
-  qKnew:["Yes","No"],
-  qDistract:["1","2","3","4","5"],
-  qLike:["1","2","3","4","5"]
+  qFam:["1","2","3","4","5"],
+  qEnjoy:["1","2","3","4","5"]
 };
 document.querySelectorAll('.chips').forEach(box=>{
   const n=box.dataset.name;
@@ -221,29 +232,26 @@ const pick=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i
 document.querySelectorAll('input[name="gender"]').forEach(r=>r.addEventListener('change',()=>{const s=pick('gender')==='Self-describe';$('gselfL').hidden=!s;$('gender_self').hidden=!s}));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const pid='P-'+Array.from({length:6},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[rand(31)]).join('');
-
-/* Session starts on page load: random participant id + random hidden condition order */
-const S={pid,order:ORDERS[rand(ORDERS.length)],bio:{},blocks:[],idx:0};
+const S={pid,group:groupKey,order:ORDER,orderName,bio:{},blocks:[],idx:0};
 
 /* biodata */
 $('bioForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('name').value.trim();
-  if(!name){$('bioErr').textContent='Please enter your name.';return}
   const age=parseInt($('age').value,10);
   if(!(age>=16&&age<=99)){$('bioErr').textContent='Please enter your age.';return}
-  for(const n of ['gender','english'])if(!pick(n)){$('bioErr').textContent='Please answer each question.';return}
+  if(!pick('gender')){$('bioErr').textContent='Please answer each question.';return}
+  const lang=$('lang').value.trim();
+  if(!lang){$('bioErr').textContent='Please enter your first language.';return}
   $('bioErr').textContent='';
   const g=pick('gender');
-  S.bio={name,age,gender:g==='Self-describe'&&$('gender_self').value.trim()?'Self-described: '+$('gender_self').value.trim():g,english:pick('english')};
+  S.bio={age,gender:g==='Self-describe'&&$('gender_self').value.trim()?'Self-described: '+$('gender_self').value.trim():g,lang};
   view('s-instr');
 });
 
 /* blocks */
 function showBlock(){
-  $('blockLabel').textContent=`Test ${S.idx+1} of 3`;
+  $('blockLabel').textContent=`Test ${S.idx+1} of 2`;
   $('blockTitle').textContent=S.idx===0?'Ready?':'Next test';
 }
 let timer=null,curAudio=null;
@@ -251,11 +259,11 @@ function stopAudio(){if(curAudio){curAudio.pause();curAudio=null}}
 /* Audio: start it inside the click (browsers only allow sound after a tap), wait until it is
    really playing, and only then begin the countdown. If it can't start, stay on this screen. */
 const AUDIO_VOLUME=0.8;
-document.querySelectorAll('audio').forEach(a=>{try{a.load()}catch(e){}});
 function startAudio(a){
   return new Promise((res,rej)=>{
     let done=false;const fin=err=>{if(done)return;done=true;clearTimeout(t);err?rej(err):res()};
     const t=setTimeout(()=>fin(new Error('timeout')),15000);
+    if(a.error)return fin(new Error('load'));
     a.currentTime=0;a.volume=AUDIO_VOLUME;a.muted=false;
     a.addEventListener('playing',()=>fin(),{once:true});
     a.addEventListener('error',()=>fin(new Error('load')),{once:true});
@@ -265,26 +273,23 @@ function startAudio(a){
 $('startBlock').addEventListener('click',async()=>{
   const btn=$('startBlock'),msg=$('audioMsg');
   if(btn.disabled)return;
-  const ck=S.order[S.idx],listKey=LIST_BY_POS[S.idx];
-  const aid=COND[ck].audio;
+  const ck=ORDER[S.idx],c=G.conds[ck],listKey=LIST_BY_TRIAL[S.idx];
   msg.textContent='';
-  if(aid){
-    btn.disabled=true;btn.textContent='Loading…';
-    try{curAudio=$(aid);await startAudio(curAudio)}
-    catch(e){
-      if(curAudio){curAudio.pause();curAudio=null}
-      btn.disabled=false;btn.textContent='Start';
-      msg.textContent="The sound didn't start. Make sure your headphones are connected and your volume is on, then press Start again.";
-      return;
-    }
+  btn.disabled=true;btn.textContent='Loading…';
+  try{curAudio=$(c.audio);await startAudio(curAudio)}
+  catch(e){
+    if(curAudio){curAudio.pause();curAudio=null}
     btn.disabled=false;btn.textContent='Start';
+    msg.textContent="The sound didn't start. Make sure your headphones are connected and your volume is on, then press Start again.";
+    return;
   }
-  const words=LISTS[listKey].slice(); /* fixed order: the same for every participant */
-  S.cur={cond:ck,list:listKey,pos:S.idx+1,shown:words};
+  btn.disabled=false;btn.textContent='Start';
+  const words=LISTS[listKey].slice(); /* never shuffled */
+  S.cur={trial:S.idx+1,cond:ck,label:c.label,track:c.track,list:listKey};
   view('s-show');
-  let c=3;const w=$('word'),bar=$('bar');$('count').textContent='';bar.style.transition='none';bar.style.width='0';
-  w.className='ready';w.textContent=c;$('getReady').hidden=false;
-  const tick=()=>{c--;if(c>0){w.textContent=c;timer=setTimeout(tick,1000)}else{$('getReady').hidden=true;w.className='word';run(words)}};
+  let n=3;const w=$('word'),bar=$('bar');$('count').textContent='';bar.style.transition='none';bar.style.width='0';
+  w.className='ready';w.textContent=n;$('getReady').hidden=false;
+  const tick=()=>{n--;if(n>0){w.textContent=n;timer=setTimeout(tick,1000)}else{$('getReady').hidden=true;w.className='word';run(words)}};
   timer=setTimeout(tick,1000);
 });
 function run(words){
@@ -302,24 +307,29 @@ function toRecall(){
   $('answers').value='';$('recallErr').textContent='';S.cur.recallStart=Date.now();
   view('s-recall');setTimeout(()=>$('answers').focus(),50);
 }
-const norm=w=>w.trim().toUpperCase().replace(/[^A-Z]/g,'');
-/* match a typed word to a list word, allowing a plural S / ES */
-const matchIn=(w,set)=>set.has(w)?w:set.has(w.replace(/ES$/,''))?w.replace(/ES$/,''):set.has(w.replace(/S$/,''))?w.replace(/S$/,''):null;
+
+/* ===== Scoring =====
+   Case, extra spaces and punctuation are ignored. Words can be separated by commas, new lines
+   (or spaces). A word counts if it matches a list word exactly, as a plural (S / ES), or with
+   one letter wrong, missing, extra or two letters swapped. Each list word counts once. Everything else is an intrusion.
+   Run-together words like ANCHORLANTERN are split into the study words they contain. */
+const norm=w=>w.toUpperCase().replace(/[^A-Z]/g,'');
+const stems=w=>[w,w.replace(/ES$/,''),w.replace(/S$/,'')];
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
-  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-/* middle words = list positions 4-13 (leaves out the first 3 and last 3) */
-const MID_FROM=4,MID_TO=13;
-/* Run-together words: if a chunk like ANCHORLANTERN is not a word itself but splits exactly into
-   study words (plurals allowed), it is read as those words. Uses all three lists, so a word from another
-   list is still recorded as one. Fewest pieces wins. Returns null when it can't be split. */
-const ALL_WORDS=new Set(Object.values(LISTS).flat());
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1); /* two swapped letters = one mistake */
+  }return d[a.length][b.length]}
+const exactIn=(w,list)=>stems(w).find(x=>list.includes(x))||null;
+const fuzzyIn=(w,list)=>{if(w.length<3)return null;for(const x of stems(w)){const m=list.find(y=>lev(x,y)<=1);if(m)return m}return null};
+const ALL_WORDS=[...LISTS.A,...LISTS.B];
 function splitRun(w){
-  if(matchIn(w,ALL_WORDS))return null;
+  if(exactIn(w,ALL_WORDS)||fuzzyIn(w,ALL_WORDS))return null;
   const best=Array(w.length+1).fill(null);best[0]=[];
   for(let i=0;i<w.length;i++){
     if(!best[i])continue;
-    for(let j=i+2;j<=w.length;j++){
-      if(!matchIn(w.slice(i,j),ALL_WORDS))continue;
+    for(let j=i+3;j<=w.length;j++){
+      if(!exactIn(w.slice(i,j),ALL_WORDS))continue;
       const cand=[...best[i],w.slice(i,j)];
       if(!best[j]||cand.length<best[j].length)best[j]=cand;
     }
@@ -327,26 +337,27 @@ function splitRun(w){
   const r=best[w.length];return r&&r.length>1?r:null;
 }
 function score(typed,listKey){
-  const list=LISTS[listKey],set=new Set(list),got=new Set(),intr=[],other=[],none=[],typos=[];
-  const otherSet=new Set(Object.keys(LISTS).filter(k=>k!==listKey).flatMap(k=>LISTS[k]));
-  const tokens=[];
-  typed.split(/[\s,;]+/).map(norm).filter(Boolean).forEach(w=>{
+  const list=LISTS[listKey],other=LISTS[listKey==='A'?'B':'A'];
+  const got=new Set(),intr=[],fromOther=[],fixed=[],tokens=[];
+  typed.split(/[\s,;.\/]+/).map(norm).filter(Boolean).forEach(w=>{
     const parts=splitRun(w);
-    if(parts){tokens.push(...parts);typos.push(w+' → '+parts.join(' + '))}else tokens.push(w);
+    if(parts){tokens.push(...parts);fixed.push(w+' → '+parts.join(' + '))}else tokens.push(w);
   });
   [...new Set(tokens)].forEach(w=>{
-    const m=matchIn(w,set);
-    if(m){got.add(m);return}
-    intr.push(w);
-    const o=matchIn(w,otherSet);
-    if(o){other.push(o);return}
-    none.push(w);
-    const near=list.find(x=>!got.has(x)&&lev(w,x)===1);
-    if(near)typos.push(w+' → '+near);
+    let m=exactIn(w,list);
+    if(m){got.add(m);if(m!==w)fixed.push(w+' → '+m);return}
+    const o=exactIn(w,other);
+    if(o){intr.push(w);fromOther.push(o);return}
+    m=fuzzyIn(w,list);
+    if(m){got.add(m);fixed.push(w+' → '+m);return}
+    const fo=fuzzyIn(w,other);
+    intr.push(w);if(fo)fromOther.push(fo);
   });
-  const correct=[...got],positions=correct.map(x=>list.indexOf(x)+1).sort((a,b)=>a-b);
-  return{correct,intrusions:intr,other,none,typos,positions,mid:positions.filter(p=>p>=MID_FROM&&p<=MID_TO).length};
+  const hits=list.map(x=>got.has(x)?1:0);
+  return{correct:list.filter(x=>got.has(x)),hits,intrusions:intr,fromOther,fixed,score:got.size};
 }
+window.__score=score; /* for testing in the console */
+
 let recallEmptyOk=false;
 $('submitRecall').addEventListener('click',()=>{
   const typed=$('answers').value;
@@ -354,22 +365,28 @@ $('submitRecall').addEventListener('click',()=>{
   recallEmptyOk=false;
   const r=score(typed,S.cur.list);
   const {recallStart,...cur}=S.cur;
-  S.blocks.push({...cur,typed:typed.trim().replace(/\s*\n\s*/g,', '),correct:r.correct,intrusions:r.intrusions,other:r.other,none:r.none,typos:r.typos,positions:r.positions,mid:r.mid,score:r.correct.length,recallSecs:Math.round((Date.now()-recallStart)/1000)});
+  S.blocks.push({...cur,...r,typed,recallSecs:Math.round((Date.now()-recallStart)/1000)});
   showQs();
 });
 
-/* per-test questionnaire */
+/* per-test questions: songs get familiarity + enjoyment, spoken clips get familiarity only */
 function showQs(){
   $('likeForm').reset();$('likeErr').textContent='';
+  const song=G.kind==='song';
+  $('qTitle').textContent=song?'About the song you just heard':'About the recording you just heard';
+  $('qFamText').innerHTML=song
+    ?'How familiar was this song to you before today? <span class="opt">(1 = never heard it, 5 = know it very well)</span>'
+    :'How familiar were the words or topic of this recording to you? <span class="opt">(1 = not at all, 5 = very familiar)</span>';
+  $('qEnjoyBox').hidden=!song;
   view('s-like');
 }
 $('likeForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const b=S.blocks[S.blocks.length-1];
-  for(const n of ['qKnew','qDistract','qLike'])if(!pick(n)){$('likeErr').textContent='Please answer each question.';return}
-  b.qs={knew:pick('qKnew'),distract:pick('qDistract'),like:pick('qLike')};
+  const b=S.blocks[S.blocks.length-1],song=G.kind==='song';
+  if(!pick('qFam')||(song&&!pick('qEnjoy'))){$('likeErr').textContent='Please answer each question.';return}
+  b.fam=+pick('qFam');b.enjoy=song?+pick('qEnjoy'):'';
   S.idx++;
-  if(S.idx<3){showBlock();view('s-block')}else view('s-final');
+  if(S.idx<2){showBlock();view('s-block')}else view('s-final');
 });
 
 /* end-of-study questions */
@@ -381,7 +398,7 @@ $('finalForm').addEventListener('submit',e=>{
   finish();
 });
 
-/* sound check: plays a short neutral noise sample, loudness-matched to the songs */
+/* sound check: plays a short neutral noise sample, loudness-matched to the clips */
 let sampleOn=false;
 $('sampleBtn').addEventListener('click',async()=>{
   const a=$('aud-check'),b=$('sampleBtn');
@@ -391,20 +408,18 @@ $('sampleBtn').addEventListener('click',async()=>{
 });
 $('soundDone').addEventListener('click',()=>{const a=$('aud-check');a.pause();sampleOn=false;$('sampleBtn').textContent='Play sample';showBlock();view('s-block')});
 
-/* one row per participant — header order must match apps-script/Code.gs HEADERS */
-function toRow(s){
-  const by={};s.blocks.forEach(b=>by[b.cond]=b);
-  const r=[s.when,s.pid,orderName(s.order),...CKEYS.map(k=>by[k]?.score??'')];
-  CKEYS.forEach(k=>{const q=by[k]?.qs||{};r.push(q.knew??'',q.distract!=null?+q.distract:'',q.like!=null?+q.like:'')});
-  r.push(s.bio.name,s.bio.age,s.bio.gender,s.bio.english);
-  CKEYS.forEach(k=>{const b=by[k]||{};r.push(b.pos??'',b.list??'',(b.correct||[]).join(', '),(b.intrusions||[]).join(', '),b.typed??'',b.recallSecs??'')});
-  /* added later: new columns go at the end so older rows keep their layout */
-  CKEYS.forEach(k=>{const b=by[k]||{};r.push(b.mid??'',(b.positions||[]).join(', '),(b.other||[]).join(', '),(b.none||[]).join(', '),(b.typos||[]).join('; '))});
-  r.push(s.final?.strategy??'',s.final?.comments??'');
-  return r;
+/* One row per test (two per participant), so the sheet exports straight to CSV for graphs.
+   Column order must match apps-script/Code.gs HEADERS. */
+function toRows(s){
+  return s.blocks.map(b=>[
+    s.when,s.pid,s.group,s.orderName,s.bio.age,s.bio.gender,s.bio.lang,
+    b.trial,b.label,b.track,b.list,b.score,b.correct.join(', '),...b.hits,
+    b.intrusions.join(', '),b.fromOther.join(', '),b.fixed.join('; '),b.typed,b.recallSecs,b.fam,b.enjoy,
+    s.final?.strategy??'',s.final?.comments??''
+  ]);
 }
-/* Sends the row as a GET request loaded as a script (JSONP). Unlike a no-cors POST, the page
-   gets the script's real answer back, so "saved" only shows when the row was actually added. */
+/* Sends the rows as a GET request loaded as a script (JSONP), so the page gets the script's
+   real answer back and "saved" only shows when the rows were actually added. */
 function send(rec){
   return new Promise((res,rej)=>{
     if(!/^https:\/\/script\.google\.com\//.test(SHEET_ENDPOINT))return rej(new Error('endpoint not configured'));
@@ -418,23 +433,24 @@ function send(rec){
     }
     window[cb]=d=>fin(null,d);
     s.onerror=()=>fin(new Error('blocked'));
-    s.src=SHEET_ENDPOINT+'?callback='+cb+'&payload='+encodeURIComponent(JSON.stringify({row:toRow(rec)}));
+    s.src=SHEET_ENDPOINT+'?callback='+cb+'&payload='+encodeURIComponent(JSON.stringify({rows:toRows(rec)}));
     document.head.appendChild(s);
   });
 }
 /* unsent results are queued in this browser and retried on the next page load */
-const queue=()=>store.get('wms_queue',[]);
-async function flushQueue(){const q=queue(),left=[];for(const r of q){try{await send(r)}catch(e){left.push(r)}}store.set('wms_queue',left)}
+const QKEY='wms_queue_groups';
+const queue=()=>store.get(QKEY,[]);
+async function flushQueue(){const q=queue(),left=[];for(const r of q){try{await send(r)}catch(e){left.push(r)}}store.set(QKEY,left)}
 async function finish(){
   const rec={...S,when:new Date().toISOString()};delete rec.cur;
   view('s-thanks');await trySave(rec);
 }
 async function trySave(rec){
   $('saveMsg').className='';$('saveMsg').textContent='Saving your answers…';$('retryBtn').hidden=true;
-  try{await send(rec);store.set('wms_queue',queue().filter(x=>x.pid!==rec.pid));$('saveMsg').className='ok';$('saveMsg').textContent='Your answers have been saved. You can close this page.'}
+  try{await send(rec);store.set(QKEY,queue().filter(x=>x.pid!==rec.pid));$('saveMsg').className='ok';$('saveMsg').textContent='Your answers have been saved. You can close this page.'}
   catch(e){
     console.warn('Save failed:',e&&e.message);
-    const q=queue();if(!q.some(x=>x.pid===rec.pid)){q.push(rec);store.set('wms_queue',q)}
+    const q=queue();if(!q.some(x=>x.pid===rec.pid)){q.push(rec);store.set(QKEY,q)}
     $('saveMsg').className='bad';$('saveMsg').textContent="We couldn't save your answers. Check your internet connection and press Try again.";
     $('retryBtn').hidden=false;$('retryBtn').onclick=()=>trySave(rec);
   }
