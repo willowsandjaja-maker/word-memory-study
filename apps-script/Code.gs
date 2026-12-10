@@ -16,7 +16,7 @@ const SHEET_NAME = 'Two groups';
 const HEADERS = [
   'Timestamp (UTC)', 'Participant', 'Group', 'Condition order', 'Age', 'Gender', 'First language',
   'Test (1 or 2)', 'Condition', 'Track', 'Word list', 'Score (0-8)', 'Correct words',
-  'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8',
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `P${n} recalled (1=yes, 0=no)`),
   'Intrusions', 'Intrusions from the other list', 'Accepted spellings', 'Raw response', 'Recall time (s)',
   'Familiarity (1-5)', 'Enjoyment (1-5, songs only)',
   'Memorization strategy', 'Other comments',
